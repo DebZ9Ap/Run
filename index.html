@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="10 km" />
+<meta name="theme-color" content="#14171A" />
+<title>Piano 10 km</title>
+<link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Piano%2010%20km%22%2C%22short_name%22%3A%2210%20km%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%2314171A%22%2C%22theme_color%22%3A%22%2314171A%22%7D" />
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='36' fill='%2314171A'/%3E%3Ccircle cx='90' cy='90' r='50' fill='none' stroke='%23F07C6C' stroke-width='10'/%3E%3Ccircle cx='90' cy='90' r='50' fill='none' stroke='%233FB6A8' stroke-width='10' stroke-dasharray='157 157' stroke-dashoffset='118'/%3E%3C/svg%3E" />
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600&family=Inter:wght@400;500;600&display=swap');
+  :root { --bg:#14171A; --panel:#1D2226; --panel2:#242A2F; --line:#333B41; --text:#ECEDE9; --dim:#9BA3A8;
+    --coral:#F07C6C; --teal:#3FB6A8; --amber:#E8B34A; --grey:#7C8CA6; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; padding:0; background:var(--bg); color:var(--text); font-family:'Inter',sans-serif; }
+  #app { max-width: 720px; margin: 0 auto; padding: 18px 14px 60px; }
+  .loading { padding: 40px; color: var(--dim); }
+  .header { margin-bottom:14px; }
+  .header h1 { font-family:'Oswald',sans-serif; font-weight:500; font-size:22px; margin:0; letter-spacing:0.3px; }
+  .header .sub { color: var(--dim); font-size:13px; margin-top:4px; }
+  .tabs { display:flex; gap:10px; margin-bottom:16px; border-bottom:1px solid var(--line); }
+  .tab-btn { background:none; border:none; color:var(--dim); padding:9px 4px; font-size:13.5px; cursor:pointer; border-bottom:2px solid transparent; font-family:'Inter',sans-serif; }
+  .tab-btn.active { color: var(--text); border-bottom-color: var(--coral); }
+  .panel { background: var(--panel); border:1px solid var(--line); border-radius:10px; padding:16px; margin-bottom:14px; }
+  .panel h3 { font-family:'Oswald',sans-serif; font-weight:500; font-size:15px; margin:0 0 12px 0; }
+  .next-card { border-color: var(--coral); }
+  .field { display:flex; flex-direction:column; gap:5px; margin-bottom:12px; font-size:13px; color:var(--dim); }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:10px 12px; }
+  .grid3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-bottom:10px; }
+  .inp { background: var(--panel2); border:1px solid var(--line); color:var(--text); border-radius:6px; padding:8px 10px; font-size:14px; font-family:'Inter',sans-serif; width:100%; }
+  .inp.small { padding:6px 8px; font-size:13px; }
+  .inp:focus { outline:none; border-color: var(--coral); }
+  .form-actions { display:flex; justify-content:flex-end; gap:8px; margin-top:6px; flex-wrap:wrap; }
+  .btn-primary { background: var(--coral); color:#1a0f0d; border:none; border-radius:7px; padding:9px 16px; font-size:13.5px; font-weight:600; cursor:pointer; display:inline-flex; align-items:center; gap:6px; font-family:'Inter',sans-serif; }
+  .btn-ghost { background:none; border:1px solid var(--line); color:var(--text); border-radius:7px; padding:8px 14px; font-size:13px; cursor:pointer; display:inline-flex; align-items:center; gap:5px; font-family:'Inter',sans-serif; }
+  .btn-ghost.small { padding:5px 10px; font-size:12px; }
+  .icon-btn { background:none; border:none; color:var(--dim); cursor:pointer; padding:4px; font-size:14px; }
+  .form-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
+  .form-head h3 { margin:0; }
+  .sub-head { font-size:12px; color:var(--dim); margin:14px 0 6px; border-left:2px solid var(--coral); padding-left:7px; }
+  .hint { font-size:11.5px; color:var(--dim); margin:2px 0 10px; line-height:1.45; }
+  .row-head, .row-line { display:grid; grid-template-columns: 18px 1fr 1fr 1fr 1fr 20px; gap:5px; align-items:center; margin-bottom:6px; }
+  .row-head { color:var(--dim); font-size:10.5px; }
+  .row-idx { color:var(--dim); font-size:12px; }
+  .tag { display:inline-block; padding:2px 8px; border-radius:20px; font-size:11px; font-weight:600; color:#0F1113; }
+  .bar { display:flex; gap:2px; height:22px; margin:8px 0 6px; border-radius:5px; overflow:hidden; }
+  .seg { display:flex; align-items:center; justify-content:center; font-size:10px; color:#0F1113; font-weight:600; min-width:2px; }
+  .seg-r { background: var(--coral); }
+  .seg-w { background: var(--teal); }
+  .legend { font-size:11px; color:var(--dim); display:flex; gap:12px; margin-bottom:4px; }
+  .dot { display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:4px; }
+  .struct-line { font-size:13.5px; margin-top:4px; line-height:1.5; }
+  .struct-sub { font-size:11.5px; color:var(--dim); margin-top:2px; line-height:1.5; }
+  .session-row { padding:12px 0; border-top:1px solid var(--line); }
+  .session-row:first-child { border-top:none; }
+  .session-top { display:flex; align-items:center; gap:8px; flex-wrap:wrap; justify-content:space-between; }
+  .session-left { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .session-date { font-family:'Oswald',sans-serif; font-size:13.5px; }
+  .session-actions { margin-top:8px; display:flex; align-items:center; gap:8px; }
+  .logged-txt { font-size:11.5px; color:var(--dim); }
+  .skip-txt { font-size:11.5px; color:var(--coral); }
+  .adj-badge { font-size:10.5px; display:inline-flex; align-items:center; gap:2px; padding:2px 6px; border-radius:10px; }
+  .adj-up { color: var(--teal); background: rgba(63,182,168,0.15); }
+  .adj-down { color: var(--coral); background: rgba(240,124,108,0.15); }
+  .week-card { background:var(--panel); border:1px solid var(--line); border-radius:10px; margin-bottom:10px; overflow:hidden; }
+  .week-current { border-color: var(--coral); }
+  .week-head { width:100%; background:none; border:none; color:var(--text); display:flex; justify-content:space-between; align-items:center; padding:12px 14px; cursor:pointer; font-family:'Inter',sans-serif; }
+  .week-head-left { display:flex; align-items:center; gap:8px; flex-wrap:wrap; text-align:left; }
+  .week-num { font-family:'Oswald',sans-serif; font-size:14px; }
+  .week-phase { font-size:11px; color:var(--dim); }
+  .week-now { font-size:10px; background:var(--coral); color:#1a0f0d; padding:2px 7px; border-radius:10px; font-weight:600; }
+  .week-head-right { display:flex; align-items:center; gap:10px; }
+  .week-body { padding: 4px 14px 12px; }
+  .run-item { display:flex; align-items:center; gap:12px; padding:11px 0; border-top:1px solid var(--line); }
+  .run-item:first-child { border-top:none; }
+  .run-main { flex:1; }
+  .run-title { font-size:13.5px; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .run-meta { font-size:11.5px; color:var(--dim); margin-top:3px; }
+  .stat-row { display:flex; gap:10px; margin-bottom:14px; flex-wrap:wrap; }
+  .stat-box { background:var(--panel); border:1px solid var(--line); border-radius:9px; padding:10px 14px; flex:1; min-width:100px; }
+  .stat-box .v { font-family:'Oswald',sans-serif; font-size:19px; }
+  .stat-box .l { font-size:11px; color:var(--dim); }
+  .empty { color:var(--dim); font-size:13px; padding:20px 0; text-align:center; }
+  .score-detail { display:flex; gap:12px; margin-top:4px; flex-wrap:wrap; }
+  .score-detail .sd { font-size:10.5px; color:var(--dim); }
+  .score-ring-wrap { position:relative; display:inline-flex; align-items:center; justify-content:center; }
+  .score-ring-num { position:absolute; font-family:'Oswald',sans-serif; }
+  .proj { font-size:13px; line-height:1.55; }
+  .proj b { font-family:'Oswald',sans-serif; font-weight:500; }
+  .foot-note { font-size:11px; color:var(--dim); line-height:1.5; margin-top:18px; }
+  .notice { font-size:12.5px; color:var(--amber); margin-bottom:12px; }
+</style>
+</head>
+<body>
+<div id="app"><div class="loading">Caricamento…</div></div>
+
+<script>
+/* ============================== CHIAVI DI SALVATAGGIO ============================== */
+const K_SETTINGS = "deb-settings-v1";
+const K_RUNS = "deb-runs-v1";
+
+/* ============================== UTILITÀ ============================== */
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const round1 = (x) => Math.round(x * 10) / 10;
+const num = (v, d = 0) => { const n = parseFloat(String(v).replace(",", ".")); return Number.isFinite(n) ? n : d; };
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+
+function parseClock(str) {
+  if (!str) return 0;
+  const parts = String(str).split(":").map((p) => p.trim()).filter((p) => p !== "");
+  if (parts.length === 0) return 0;
+  const nums = parts.map((p) => num(p, 0));
+  let sec = 0;
+  if (nums.length === 1) sec = nums[0];
+  else if (nums.length === 2) sec = nums[0] * 60 + nums[1];
+  else sec = nums[0] * 3600 + nums[1] * 60 + nums[2];
+  return Math.max(0, sec);
+}
+function secToClock(sec, forceHours) {
+  if (!Number.isFinite(sec) || sec <= 0) return forceHours ? "0:00:00" : "0:00";
+  sec = Math.round(sec);
+  const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
+  if (h > 0 || forceHours) return `${h}:${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`;
+  return `${m}:${String(s).padStart(2,"0")}`;
+}
+function paceToStr(secPerKm) {
+  if (!Number.isFinite(secPerKm) || secPerKm <= 0) return "—";
+  let m = Math.floor(secPerKm / 60), s = Math.round(secPerKm % 60);
+  if (s === 60) { m += 1; s = 0; }
+  return `${m}'${String(s).padStart(2,"0")}"`;
+}
+function utcDate(s) {
+  const [y, m, d] = String(s).slice(0, 10).split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d));
+}
+function mondayOf(s) {
+  const d = utcDate(s);
+  d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7));
+  return d;
+}
+function dayDiff(a, b) { return Math.round((b - a) / 86400000); }
+function weekIndexForDate(startDate, dateStr) {
+  return Math.floor(dayDiff(mondayOf(startDate), utcDate(dateStr)) / 7) + 1;
+}
+function todayISO() {
+  try { return new Date().toLocaleDateString("sv-SE"); } catch (e) { return new Date().toISOString().slice(0, 10); }
+}
+function addDaysISO(iso, n) {
+  const d = utcDate(iso); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10);
+}
+const DAY_NAMES = ["Lun", "Mar", "Mer", "Gio", "Ven", "Sab", "Dom"];
+const MONTHS = ["gen","feb","mar","apr","mag","giu","lug","ago","set","ott","nov","dic"];
+function fmtDate(iso) {
+  const d = utcDate(iso);
+  return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}`;
+}
+
+/* ============================== LIVELLI DI ALLENAMENTO ============================== */
+// Ogni livello è una seduta di corri/cammina (o corsa continua). Il livello 1 è il punto di partenza di Debora.
+const LEVELS = [
+  { reps: 4, run: 5,  walk: 3 },  // 1  (punto di partenza)
+  { reps: 4, run: 6,  walk: 2 },  // 2
+  { reps: 4, run: 7,  walk: 2 },  // 3
+  { reps: 4, run: 8,  walk: 2 },  // 4
+  { reps: 3, run: 12, walk: 2 },  // 5
+  { reps: 3, run: 14, walk: 2 },  // 6
+  { reps: 2, run: 22, walk: 2 },  // 7
+  { reps: 2, run: 25, walk: 2 },  // 8
+  { reps: 1, run: 40, walk: 0 },  // 9  corsa continua
+  { reps: 1, run: 50, walk: 0 },  // 10
+  { reps: 1, run: 60, walk: 0 },  // 11
+  { reps: 1, run: 70, walk: 0 },  // 12
+];
+const MAXL = LEVELS.length;
+const BASE_MAX = 10;   // livello previsto dal programma nell'ultima seduta di allenamento
+const WARM = 5, COOL = 5;      // minuti di camminata veloce prima e dopo
+const WALK_PACE = 720;         // 12'00"/km, per stimare i km camminati
+
+function levelPace(level, s) {
+  return Math.round(s.currentPaceSec - (s.currentPaceSec - s.goalPaceSec) * (clamp(level, 1, MAXL) - 1) / (MAXL - 1));
+}
+function levelStructure(level, s) {
+  level = clamp(level, 1, MAXL);
+  const L = LEVELS[level - 1];
+  const pace = levelPace(level, s);
+  const totalRun = L.reps * L.run;
+  const totalMin = WARM + totalRun + (L.reps - 1) * L.walk + COOL;
+  return { ...L, level, pace, totalRun, totalMin, runKm: totalRun * 60 / pace };
+}
+function segments(st) {
+  const seg = [{ t: "w", m: WARM }];
+  for (let i = 0; i < st.reps; i++) {
+    seg.push({ t: "r", m: st.run });
+    if (i < st.reps - 1) seg.push({ t: "w", m: st.walk });
+  }
+  seg.push({ t: "w", m: COOL });
+  return seg;
+}
+function barHtml(st) {
+  return `<div class="bar">` + segments(st).map((g) =>
+    `<span class="seg seg-${g.t}" style="flex:${g.m}" title="${g.t === "r" ? "corsa" : "camminata"} ${g.m} min">${g.m >= 4 ? g.m + "'" : ""}</span>`
+  ).join("") + `</div>`;
+}
+function structureHtml(st) {
+  const main = st.reps === 1
+    ? `Corri <b>${st.run} minuti continui</b> a <b>${paceToStr(st.pace)}/km</b>`
+    : `<b>${st.reps} ripetizioni</b>: corri <b>${st.run} min</b> a <b>${paceToStr(st.pace)}/km</b>, poi cammina <b>${st.walk} min</b> (dopo l'ultima corsa non serve la pausa, passi al defaticamento)`;
+  return `
+    <div class="legend"><span><span class="dot" style="background:var(--coral)"></span>corsa</span><span><span class="dot" style="background:var(--teal)"></span>camminata</span></div>
+    ${barHtml(st)}
+    <div class="struct-line">${WARM} min camminata veloce di riscaldamento → ${main} → ${COOL} min camminata di defaticamento</div>
+    <div class="struct-sub">Durata totale circa ${st.totalMin} min · corsa ${st.totalRun} min (≈ ${round1(st.runKm)} km) · ritmo da conversazione: devi riuscire a parlare a frasi brevi</div>`;
+}
+
+/* ============================== GARA: STRATEGIA E STIMA ============================== */
+function raceStrategy(level) {
+  if (level >= 11) return { run: null, walk: 0, text: "corsa continua (se serve, cammina 1 minuto quando senti di averne bisogno)" };
+  if (level >= 9)  return { run: 15, walk: 1, text: "corri 15 min e cammina 1 min, ripeti fino ai 10 km" };
+  if (level >= 7)  return { run: 10, walk: 1, text: "corri 10 min e cammina 1 min, ripeti fino ai 10 km" };
+  if (level >= 5)  return { run: 6,  walk: 1, text: "corri 6 min e cammina 1 min, ripeti fino ai 10 km" };
+  return { run: 5, walk: 2, text: "corri 5 min e cammina 2 min, ripeti fino ai 10 km" };
+}
+function estimateRaceSec(km, runPace, strat) {
+  if (!strat.run) return km * runPace;
+  const kmPerCycle = strat.run * 60 / runPace + strat.walk * 60 / WALK_PACE;
+  const minPerCycle = strat.run + strat.walk;
+  return (km / kmPerCycle) * minPerCycle * 60;
+}
+
+/* ============================== PUNTEGGIO ============================== */
+function aggRows(run) {
+  const rows = run.rows || [];
+  const minutes = rows.reduce((a, r) => a + num(r.minutes), 0);
+  const pr = rows.filter((r) => num(r.paceSec) > 0 && num(r.minutes) > 0);
+  const pm = pr.reduce((a, r) => a + num(r.minutes), 0);
+  const pace = pm > 0 ? pr.reduce((a, r) => a + num(r.paceSec) * num(r.minutes), 0) / pm : null;
+  const hr = rows.filter((r) => num(r.avgHR) > 0 && num(r.minutes) > 0);
+  const hm = hr.reduce((a, r) => a + num(r.minutes), 0);
+  const avgHR = hm > 0 ? hr.reduce((a, r) => a + num(r.avgHR) * num(r.minutes), 0) / hm : null;
+  const maxHR = Math.max(0, ...rows.map((r) => num(r.maxHR))) || null;
+  return { minutes, pace, avgHR, maxHR };
+}
+const RPE_SCORE = { 1:100, 2:100, 3:100, 4:100, 5:100, 6:95, 7:80, 8:60, 9:35, 10:15 };
+
+function computeRunScore(run, sess, s) {
+  let completion = null, target = null, pace = null, avgHR = null, maxHRRun = null;
+  if (run.kind === "race") {
+    const km = num(run.distanceKm), dur = num(run.durationSec);
+    pace = km > 0 && dur > 0 ? dur / km : null;
+    target = s.goalPaceSec;
+    completion = clamp(km / s.raceKm * 100, 0, 100);
+    avgHR = run.avgHR || null; maxHRRun = run.maxHR || null;
+  } else {
+    const a = aggRows(run);
+    pace = a.pace; avgHR = a.avgHR; maxHRRun = a.maxHR;
+    if (sess && sess.struct) {
+      completion = clamp(a.minutes / sess.struct.totalRun * 100, 0, 100);
+      target = sess.struct.pace;
+    }
+  }
+  let paceScore = null;
+  if (target && pace) {
+    const dev = (pace - target) / target; // positivo = più lenta del previsto
+    if (dev > 0) paceScore = clamp(100 - dev * 100 * 3, 0, 100);
+    else if (dev < -0.10) paceScore = clamp(100 - (-dev - 0.10) * 100 * 2, 0, 100);
+    else paceScore = 100;
+  }
+  const rpeScore = run.rpe ? RPE_SCORE[clamp(Math.round(run.rpe), 1, 10)] : null;
+  let hrScore = null;
+  if (avgHR && s.maxHR) {
+    const pct = avgHR / s.maxHR * 100;
+    hrScore = pct <= 88 ? 100 : clamp(100 - (pct - 88) * 5, 0, 100);
+  }
+  const comps = [["completion", completion, 0.35], ["pace", paceScore, 0.25], ["rpe", rpeScore, 0.20], ["hr", hrScore, 0.20]]
+    .filter((c) => c[1] !== null);
+  const wsum = comps.reduce((a, c) => a + c[2], 0);
+  const overall = wsum > 0 ? Math.round(comps.reduce((a, c) => a + c[1] * c[2], 0) / wsum) : 70;
+  const part = (k) => { const c = comps.find((x) => x[0] === k); return c ? Math.round(c[1]) : null; };
+  return { overall, completion: part("completion"), pace: part("pace"), rpe: part("rpe"), hr: part("hr"), avgPaceSec: pace, avgHR, maxHRRun };
+}
+
+/* ============================== IMPOSTAZIONI E STATO ============================== */
+function tanaka(age) { return Math.round(208 - 0.7 * age); }
+function makeDefaults() {
+  return {
+    raceDate: "2027-01-31", raceKm: 10, goalPaceSec: 400, currentPaceSec: 470,
+    startDate: todayISO(), sessionsPerWeek: 3, age: 33, heightCm: 162, weightKg: 53, maxHR: tanaka(33),
+  };
+}
+let state = { settings: makeDefaults(), runs: [], hasSaved: false };
+let ui = { tab: "oggi", showForm: false, form: null, weekOpen: {}, settingsDraft: null };
+
+function settingsToDraft(s) {
+  return { raceDate: s.raceDate, raceKm: s.raceKm, goalClock: secToClock(s.goalPaceSec), currentClock: secToClock(s.currentPaceSec),
+    startDate: s.startDate, sessionsPerWeek: s.sessionsPerWeek, age: s.age, heightCm: s.heightCm, weightKg: s.weightKg, maxHR: s.maxHR };
+}
+
+/* ============================== SALVATAGGIO ============================== */
+function loadAll() {
+  try { const raw = localStorage.getItem(K_SETTINGS); if (raw) { state.settings = { ...makeDefaults(), ...JSON.parse(raw) }; state.hasSaved = true; } } catch (e) {}
+  try { const raw = localStorage.getItem(K_RUNS); if (raw) state.runs = JSON.parse(raw); } catch (e) {}
+}
+function saveSettings() { try { localStorage.setItem(K_SETTINGS, JSON.stringify(state.settings)); state.hasSaved = true; } catch (e) {} }
+function saveRuns() { try { localStorage.setItem(K_RUNS, JSON.stringify(state.runs)); } catch (e) {} }
+
+/* ============================== PIANO ADATTIVO ============================== */
+const DAY_TEMPLATES = { 2: [2, 6], 3: [1, 3, 6], 4: [0, 2, 4, 6] };
+
+function buildSchedule(s) {
+  const tmpl = DAY_TEMPLATES[s.sessionsPerWeek] || DAY_TEMPLATES[3];
+  const start = utcDate(s.startDate), race = utcDate(s.raceDate);
+  const raceISO = s.raceDate.slice(0, 10);
+  const raceWeek = weekIndexForDate(s.startDate, raceISO);
+  const out = [];
+  for (let d = new Date(start); d <= race; d.setUTCDate(d.getUTCDate() + 1)) {
+    const iso = d.toISOString().slice(0, 10);
+    const idx = (d.getUTCDay() + 6) % 7;
+    const wk = weekIndexForDate(s.startDate, iso);
+    if (iso === raceISO) { out.push({ date: iso, dayIdx: idx, day: DAY_NAMES[idx], weekNum: wk, kind: "race" }); continue; }
+    if (!tmpl.includes(idx)) continue;
+    const daysToRace = dayDiff(d, race);
+    if (wk === raceWeek) {
+      if (daysToRace >= 2) out.push({ date: iso, dayIdx: idx, day: DAY_NAMES[idx], weekNum: wk, kind: "taper" });
+    } else {
+      out.push({ date: iso, dayIdx: idx, day: DAY_NAMES[idx], weekNum: wk, kind: "train" });
+    }
+  }
+  if (!out.some((x) => x.kind === "race")) {
+    const idx = (race.getUTCDay() + 6) % 7;
+    out.push({ date: raceISO, dayIdx: idx, day: DAY_NAMES[idx], weekNum: raceWeek, kind: "race" });
+  }
+  let t = 0;
+  out.forEach((x) => { if (x.kind === "train") x.trainIdx = t++; });
+  return out;
+}
+
+function computePlan(s, runs, today) {
+  const sched = buildSchedule(s);
+  const nTrain = sched.filter((x) => x.kind === "train").length;
+  let offset = 0, lastBase = 1;
+  const sessions = [];
+  for (const x of sched) {
+    const sess = { ...x, key: x.date };
+    if (x.kind === "train") {
+      sess.baseLevel = nTrain <= 1 ? 1 : clamp(Math.round(1 + x.trainIdx * (BASE_MAX - 1) / (nTrain - 1)), 1, MAXL);
+      lastBase = sess.baseLevel;
+      sess.level = clamp(sess.baseLevel + offset, 1, MAXL);
+    } else if (x.kind === "taper") {
+      sess.baseLevel = clamp(lastBase - 3, 1, MAXL);
+      sess.level = clamp(lastBase + offset - 3, 1, MAXL);
+    } else {
+      sess.baseLevel = lastBase;
+      sess.level = clamp(lastBase + offset, 1, MAXL);
+    }
+    if (x.kind !== "race") sess.struct = levelStructure(sess.level, s);
+    sess.run = runs.find((r) => r.linkedKey === sess.key) || null;
+    let delta = 0;
+    if (sess.run) {
+      sess.score = computeRunScore(sess.run, sess, s);
+      const sc = sess.score.overall;
+      delta = sc >= 85 ? 1 : sc >= 65 ? 0 : sc >= 45 ? -1 : -2;
+    } else if (x.kind !== "race" && x.date < today) {
+      sess.missed = true;
+      delta = -1;
+    }
+    sess.offsetBefore = offset;
+    if (x.kind !== "race") offset = clamp(offset + delta, -6, 3);
+    sessions.push(sess);
+  }
+  // settimane
+  const weeks = [];
+  sessions.forEach((sess) => {
+    let w = weeks.find((x) => x.weekNum === sess.weekNum);
+    if (!w) {
+      const mon = mondayOf(s.startDate); mon.setUTCDate(mon.getUTCDate() + (sess.weekNum - 1) * 7);
+      const monISO = mon.toISOString().slice(0, 10);
+      w = { weekNum: sess.weekNum, monday: monISO, sunday: addDaysISO(monISO, 6), sessions: [] };
+      weeks.push(w);
+    }
+    w.sessions.push(sess);
+  });
+  weeks.forEach((w) => {
+    const scored = w.sessions.filter((x) => x.score).map((x) => x.score.overall);
+    const missed = w.sessions.filter((x) => x.missed).length;
+    w.missed = missed;
+    w.done = scored.length;
+    w.avg = (scored.length + missed) > 0 ? scored.reduce((a, b) => a + b, 0) / (scored.length + missed) : null;
+  });
+  // corse libere (non collegate a una seduta)
+  const linkedKeys = new Set(sessions.map((x) => x.key));
+  const free = runs.filter((r) => !r.linkedKey || !linkedKeys.has(r.linkedKey)).map((r) => ({ run: r, score: computeRunScore(r, null, s) }));
+  return { sessions, weeks, offset, free, nTrain };
+}
+function getPlan() { return computePlan(state.settings, state.runs, todayISO()); }
+
+function allLoggedRuns(plan) {
+  const list = [];
+  plan.sessions.forEach((x) => {
+    if (x.run) list.push({ run: x.run, score: x.score, label: x.kind === "race" ? "Gara" : `Livello ${x.level}` });
+  });
+  plan.free.forEach((f) => list.push({ run: f.run, score: f.score, label: "Corsa libera" }));
+  list.sort((a, b) => (a.run.date < b.run.date ? 1 : a.run.date > b.run.date ? -1 : 0));
+  return list;
+}
+function recentRunPace(plan, s) {
+  const paces = allLoggedRuns(plan).filter((x) => x.score.avgPaceSec).slice(0, 3).map((x) => x.score.avgPaceSec);
+  if (!paces.length) return { pace: s.currentPaceSec, fromRuns: false };
+  return { pace: paces.reduce((a, b) => a + b, 0) / paces.length, fromRuns: true };
+}
+
+/* ============================== RENDER: PEZZI ============================== */
+function scoreRing(value, size) {
+  size = size || 40;
+  const r = size / 2 - 4, c = 2 * Math.PI * r, off = c - (clamp(value, 0, 100) / 100) * c;
+  const color = value >= 80 ? "var(--teal)" : value >= 60 ? "var(--amber)" : "var(--coral)";
+  return `<span class="score-ring-wrap" style="width:${size}px;height:${size}px">
+    <svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
+      <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="var(--line)" stroke-width="4"/>
+      <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${color}" stroke-width="4"
+        stroke-dasharray="${c}" stroke-dashoffset="${off}" stroke-linecap="round" transform="rotate(-90 ${size/2} ${size/2})"/>
+    </svg>
+    <span class="score-ring-num" style="font-size:${size*0.32}px">${Math.round(value)}</span>
+  </span>`;
+}
+function tag(label, color) { return `<span class="tag" style="background:${color}">${esc(label)}</span>`; }
+function kindTag(sess) {
+  if (sess.kind === "race") return tag("Gara", "var(--amber)");
+  if (sess.kind === "taper") return tag(`Scarico · livello ${sess.level}`, "var(--grey)");
+  return tag(`Livello ${sess.level}`, "var(--coral)");
+}
+function adjBadge(sess) {
+  if (sess.kind === "race") return "";
+  const diff = sess.level - sess.baseLevel;
+  if (!diff) return "";
+  return `<span class="adj-badge ${diff > 0 ? "adj-up" : "adj-down"}" title="rispetto al programma base">${diff > 0 ? "▲ +" : "▼ "}${diff}</span>`;
+}
+function raceBlock(sess, plan) {
+  const s = state.settings;
+  const strat = raceStrategy(sess.level);
+  const goalSec = s.goalPaceSec * s.raceKm;
+  const rp = recentRunPace(plan, s);
+  const est = estimateRaceSec(s.raceKm, rp.pace, strat);
+  const gap = est - goalSec;
+  const gapTxt = gap > 0 ? `${secToClock(gap)} più lenta dell'obiettivo` : `${secToClock(-gap)} più veloce dell'obiettivo`;
+  return `
+    <div class="struct-line">Obiettivo: <b>${s.raceKm} km</b> a <b>${paceToStr(s.goalPaceSec)}/km</b> → tempo <b>${secToClock(goalSec, true)}</b></div>
+    <div class="struct-line">Strategia consigliata in base al tuo livello attuale (${sess.level}/${MAXL}): <b>${esc(strat.text)}</b>.</div>
+    <div class="struct-sub">Stima indicativa con il ritmo di corsa ${rp.fromRuns ? "delle ultime sedute" : "di partenza"} (${paceToStr(rp.pace)}/km): circa <b>${secToClock(est, true)}</b>, ${gapTxt}. La stima si aggiorna a ogni seduta registrata.</div>`;
+}
+function sessionBody(sess, plan) {
+  if (sess.kind === "race") return raceBlock(sess, plan);
+  return structureHtml(sess.struct);
+}
+
+/* ============================== RENDER: FORM ============================== */
+function newFormFor(key, plan) {
+  const f = { linked: key || "", date: todayISO(), rows: [], warmupMin: String(WARM), warmupHR: "", cooldownMin: String(COOL), cooldownHR: "",
+    rpe: "", distanceKm: "", timeClock: "", avgHR: "", maxHR: "", notes: "" };
+  applyLinkToForm(f, plan);
+  return f;
+}
+function applyLinkToForm(f, plan) {
+  f.rows = [];
+  const sess = f.linked ? plan.sessions.find((x) => x.key === f.linked) : null;
+  if (sess && sess.kind === "race") { f.distanceKm = String(state.settings.raceKm); return; }
+  if (sess && sess.struct) {
+    for (let i = 0; i < sess.struct.reps; i++) f.rows.push({ id: uid(), minutes: String(sess.struct.run), paceClock: "", avgHR: "", maxHR: "" });
+  } else {
+    f.rows.push({ id: uid(), minutes: "", paceClock: "", avgHR: "", maxHR: "" });
+  }
+}
+function renderRunForm() {
+  const f = ui.form;
+  const plan = getPlan();
+  const today = todayISO();
+  const sess = f.linked ? plan.sessions.find((x) => x.key === f.linked) : null;
+  const isRace = sess && sess.kind === "race";
+
+  const options = plan.sessions.filter((x) => !x.run && (x.key === f.linked || dayDiff(utcDate(today), utcDate(x.date)) <= 6));
+  const optHtml = options.map((x) => {
+    const lbl = x.kind === "race" ? `${x.day} ${fmtDate(x.date)} · GARA ${state.settings.raceKm} km`
+      : `${x.day} ${fmtDate(x.date)} · livello ${x.level} · ${x.struct.reps === 1 ? x.struct.run + "' continui" : x.struct.reps + "×" + x.struct.run + "'/" + x.struct.walk + "'"}`;
+    return `<option value="${x.key}" ${f.linked === x.key ? "selected" : ""}>${esc(lbl)}</option>`;
+  }).join("");
+
+  const rpeOpts = ['<option value="">—</option>'].concat(Array.from({ length: 10 }, (_, i) => `<option value="${i+1}" ${String(f.rpe) === String(i+1) ? "selected" : ""}>${i+1}</option>`)).join("");
+
+  let body;
+  if (isRace) {
+    body = `
+      <div class="grid2">
+        <label class="field"><span>Distanza percorsa (km)</span><input class="inp" type="number" step="0.01" data-field="distanceKm" value="${esc(f.distanceKm)}"/></label>
+        <label class="field"><span>Tempo totale (h:mm:ss)</span><input class="inp" type="text" placeholder="1:10:00" data-field="timeClock" value="${esc(f.timeClock)}"/></label>
+        <label class="field"><span>Battiti medi</span><input class="inp" type="number" data-field="avgHR" value="${esc(f.avgHR)}"/></label>
+        <label class="field"><span>Battiti massimi</span><input class="inp" type="number" data-field="maxHR" value="${esc(f.maxHR)}"/></label>
+      </div>`;
+  } else {
+    const rowsHtml = f.rows.map((r, i) => `
+      <div class="row-line">
+        <span class="row-idx">${i + 1}</span>
+        <input class="inp small" type="number" step="0.5" data-field="row.${r.id}.minutes" value="${esc(r.minutes)}"/>
+        <input class="inp small" type="text" placeholder="7:50" data-field="row.${r.id}.paceClock" value="${esc(r.paceClock)}"/>
+        <input class="inp small" type="number" data-field="row.${r.id}.avgHR" value="${esc(r.avgHR)}"/>
+        <input class="inp small" type="number" data-field="row.${r.id}.maxHR" value="${esc(r.maxHR)}"/>
+        <button type="button" class="icon-btn" data-action="remove-row" data-rowid="${r.id}">✕</button>
+      </div>`).join("");
+    body = `
+      <div class="sub-head">Riscaldamento (camminata veloce)</div>
+      <div class="grid2">
+        <input class="inp" type="number" step="0.5" placeholder="minuti" data-field="warmupMin" value="${esc(f.warmupMin)}"/>
+        <input class="inp" type="number" placeholder="FC media (facoltativo)" data-field="warmupHR" value="${esc(f.warmupHR)}"/>
+      </div>
+      <div class="sub-head">Tratti di corsa</div>
+      <div class="hint">Una riga per ogni tratto di corsa. Scrivi quanti minuti hai davvero corso (se ti sei fermata prima, metti meno) e il ritmo medio di quel tratto. La camminata di recupero non va inserita: è quella del piano.</div>
+      <div class="row-head"><span>#</span><span>min corsi</span><span>ritmo /km</span><span>FC media</span><span>FC max</span><span></span></div>
+      ${rowsHtml}
+      <button type="button" class="btn-ghost small" data-action="add-row">+ tratto</button>
+      <div class="sub-head">Defaticamento (camminata)</div>
+      <div class="grid2">
+        <input class="inp" type="number" step="0.5" placeholder="minuti" data-field="cooldownMin" value="${esc(f.cooldownMin)}"/>
+        <input class="inp" type="number" placeholder="FC media (facoltativo)" data-field="cooldownHR" value="${esc(f.cooldownHR)}"/>
+      </div>
+      <label class="field" style="margin-top:12px"><span>Distanza totale della seduta, camminata compresa (km, facoltativo)</span><input class="inp" type="number" step="0.01" data-field="distanceKm" value="${esc(f.distanceKm)}"/></label>`;
+  }
+
+  return `<div class="panel">
+    <div class="form-head"><h3>Registra seduta</h3><button type="button" class="icon-btn" data-action="close-form">✕</button></div>
+    <div class="grid2">
+      <label class="field"><span>Data</span><input class="inp" type="date" data-field="date" value="${esc(f.date)}"/></label>
+      <label class="field"><span>Seduta del piano</span>
+        <select class="inp" data-field="linked">
+          <option value="">Corsa libera (non influenza il piano)</option>
+          ${optHtml}
+        </select>
+      </label>
+    </div>
+    ${body}
+    <label class="field" style="margin-top:12px"><span>Fatica percepita (1 = molto leggera, 5-6 = riesco a parlare a frasi, 8 = molto dura, 10 = massimo)</span>
+      <select class="inp" data-field="rpe">${rpeOpts}</select></label>
+    <label class="field"><span>Note (come ti sei sentita, respiro, sensazioni)</span><textarea class="inp" rows="2" data-field="notes">${esc(f.notes)}</textarea></label>
+    <div class="form-actions">
+      <button type="button" class="btn-ghost" data-action="close-form">Annulla</button>
+      <button type="button" class="btn-primary" data-action="save-run">✓ Salva seduta</button>
+    </div>
+  </div>`;
+}
+
+/* ============================== RENDER: SCHEDE ============================== */
+function sessionRowHtml(sess, plan) {
+  const state_ = sess.run
+    ? `<div class="session-actions">${scoreRing(sess.score.overall, 30)}<span class="logged-txt">registrata il ${fmtDate(sess.run.date)}</span></div>`
+    : sess.missed
+      ? `<div class="session-actions"><span class="skip-txt">non svolta · conta come seduta saltata</span><button type="button" class="btn-ghost small" data-action="open-form-session" data-key="${sess.key}">▶ registra ora</button></div>`
+      : `<div class="session-actions"><button type="button" class="btn-ghost small" data-action="open-form-session" data-key="${sess.key}">▶ registra</button></div>`;
+  return `<div class="session-row">
+    <div class="session-top">
+      <div class="session-left"><span class="session-date">${sess.day} ${fmtDate(sess.date)}</span>${kindTag(sess)}${adjBadge(sess)}</div>
+    </div>
+    ${sessionBody(sess, plan)}
+    ${state_}
+  </div>`;
+}
+function weekCardHtml(w, plan, curWeek, totalWeeks) {
+  const isCurrent = w.weekNum === curWeek;
+  const open = ui.weekOpen[w.weekNum] === undefined ? isCurrent : ui.weekOpen[w.weekNum];
+  const hasRace = w.sessions.some((x) => x.kind === "race");
+  const label = hasRace ? "settimana di gara" : "";
+  const missBadge = w.missed > 0 ? `<span class="adj-badge adj-down">${w.missed} ${w.missed === 1 ? "saltata" : "saltate"}</span>` : "";
+  return `<div class="week-card ${isCurrent ? "week-current" : ""}">
+    <button type="button" class="week-head" data-action="toggle-week" data-week="${w.weekNum}">
+      <div class="week-head-left">
+        <span class="week-num">Sett. ${w.weekNum}</span>
+        <span class="week-phase">${fmtDate(w.monday)} – ${fmtDate(w.sunday)} ${label}</span>
+        ${isCurrent ? '<span class="week-now">ora</span>' : ""}
+      </div>
+      <div class="week-head-right">
+        ${missBadge}
+        ${w.avg !== null ? scoreRing(w.avg, 28) : ""}
+        <span>${open ? "▾" : "▸"}</span>
+      </div>
+    </button>
+    ${open ? `<div class="week-body">${w.sessions.map((x) => sessionRowHtml(x, plan)).join("")}</div>` : ""}
+  </div>`;
+}
+
+/* ============================== RENDER: SCHERMATE ============================== */
+function renderOggi(plan) {
+  const s = state.settings;
+  const today = todayISO();
+  const logged = allLoggedRuns(plan);
+  const next = plan.sessions.find((x) => !x.run && x.date >= today);
+  const missedCount = plan.sessions.filter((x) => x.missed).length;
+
+  let nextHtml = "";
+  if (next) {
+    const when = next.date === today ? "oggi" : next.date === addDaysISO(today, 1) ? "domani" : `${next.day} ${fmtDate(next.date)}`;
+    nextHtml = `<div class="panel next-card">
+      <h3>Prossima seduta · ${when}</h3>
+      <div class="session-left" style="margin-bottom:6px">${kindTag(next)}${adjBadge(next)}</div>
+      ${sessionBody(next, plan)}
+      <div class="form-actions" style="justify-content:flex-start;margin-top:10px">
+        <button type="button" class="btn-primary" data-action="open-form-session" data-key="${next.key}">▶ Registra questa seduta</button>
+      </div>
+    </div>`;
+  } else {
+    nextHtml = `<div class="panel"><h3>Piano concluso</h3><div class="proj">Non ci sono altre sedute in programma. Se vuoi un nuovo obiettivo, vai in Impostazioni.</div></div>`;
+  }
+
+  const last5 = logged.slice(0, 5);
+  const avg5 = last5.length ? Math.round(last5.reduce((a, x) => a + x.score.overall, 0) / last5.length) : "—";
+  const km = round1(logged.reduce((a, x) => {
+    const r = x.run;
+    if (r.kind === "race") return a + num(r.distanceKm);
+    if (num(r.distanceKm) > 0) return a + num(r.distanceKm);
+    const ag = aggRows(r);
+    return a + (ag.pace ? ag.minutes * 60 / ag.pace : 0);
+  }, 0));
+
+  // proiezione gara
+  const raceSess = plan.sessions.find((x) => x.kind === "race");
+  let projHtml = "";
+  if (raceSess && !raceSess.run) {
+    const strat = raceStrategy(raceSess.level);
+    const rp = recentRunPace(plan, s);
+    const est = estimateRaceSec(s.raceKm, rp.pace, strat);
+    const goalSec = s.goalPaceSec * s.raceKm;
+    const gap = est - goalSec;
+    const msg = gap > 0
+      ? `Con il ritmo ${rp.fromRuns ? "delle ultime sedute" : "di partenza"} (${paceToStr(rp.pace)}/km) la stima è di circa <b>${secToClock(est, true)}</b>, cioè ${secToClock(gap)} oltre l'obiettivo di ${secToClock(goalSec, true)}. Il piano continua a portare il ritmo verso ${paceToStr(s.goalPaceSec)}/km: se vedi che il divario resta ampio, puoi puntare prima a chiudere i ${s.raceKm} km e migliorare il tempo in una gara successiva.`
+      : `Con il ritmo ${rp.fromRuns ? "delle ultime sedute" : "di partenza"} (${paceToStr(rp.pace)}/km) la stima è di circa <b>${secToClock(est, true)}</b>, in linea con l'obiettivo di ${secToClock(goalSec, true)}.`;
+    projHtml = `<div class="panel"><h3>Proiezione per il ${fmtDate(raceSess.date)}</h3>
+      <div class="proj">Livello attesa alla gara: <b>${raceSess.level}/${MAXL}</b>. Strategia: ${esc(strat.text)}.<br>${msg}</div></div>`;
+  }
+
+  // grafico
+  const pts = [...logged].reverse().slice(-15);
+  let chartHtml = "";
+  if (pts.length > 1) {
+    const w = 640, h = 160, pad = 24;
+    const xs = pts.map((_, i) => pad + (i * (w - 2 * pad)) / (pts.length - 1));
+    const ys = pts.map((p) => h - pad - (clamp(p.score.overall, 0, 100) / 100) * (h - 2 * pad));
+    chartHtml = `<div class="panel"><h3>Andamento del punteggio</h3>
+      <svg width="100%" viewBox="0 0 ${w} ${h}" style="overflow:visible">
+        <line x1="${pad}" y1="${h - pad}" x2="${w - pad}" y2="${h - pad}" stroke="#333B41"/>
+        <polyline points="${xs.map((x, i) => `${x},${ys[i]}`).join(" ")}" fill="none" stroke="#F07C6C" stroke-width="2"/>
+        ${xs.map((x, i) => `<circle cx="${x}" cy="${ys[i]}" r="3" fill="#F07C6C"/>`).join("")}
+      </svg></div>`;
+  }
+
+  const recent = logged.slice(0, 8).map((x) => {
+    const sc = x.score;
+    const parts = [
+      sc.completion !== null ? `completamento ${sc.completion}` : "",
+      sc.pace !== null ? `ritmo ${sc.pace}` : "",
+      sc.rpe !== null ? `fatica ${sc.rpe}` : "",
+      sc.hr !== null ? `cuore ${sc.hr}` : "",
+    ].filter(Boolean).map((t) => `<span class="sd">${t}</span>`).join("");
+    return `<div class="run-item">
+      ${scoreRing(sc.overall, 40)}
+      <div class="run-main">
+        <div class="run-title">${tag(x.label, x.label === "Gara" ? "var(--amber)" : x.label === "Corsa libera" ? "var(--grey)" : "var(--coral)")}<span>${sc.avgPaceSec ? paceToStr(sc.avgPaceSec) + "/km" : ""}</span></div>
+        <div class="run-meta">${fmtDate(x.run.date)}${sc.avgHR ? " · FC media " + Math.round(sc.avgHR) : ""}${sc.maxHRRun ? " · FC max " + sc.maxHRRun : ""}${x.run.rpe ? " · fatica " + x.run.rpe + "/10" : ""}</div>
+        <div class="score-detail">${parts}</div>
+      </div>
+    </div>`;
+  }).join("");
+
+  return `
+    ${ui.showForm ? renderRunForm() : ""}
+    ${missedCount > 0 ? `<div class="notice">Hai ${missedCount} ${missedCount === 1 ? "seduta saltata" : "sedute saltate"}: il piano le ha già considerate e ha abbassato un po' il livello delle prossime. Se le hai fatte e non registrate, usa "registra ora" nel Piano.</div>` : ""}
+    ${nextHtml}
+    <div class="stat-row">
+      <div class="stat-box"><div class="v">${logged.length}</div><div class="l">sedute registrate</div></div>
+      <div class="stat-box"><div class="v">${avg5}</div><div class="l">punteggio medio (ultime 5)</div></div>
+      <div class="stat-box"><div class="v">${km} km</div><div class="l">percorsi (corsa)</div></div>
+    </div>
+    ${projHtml}
+    ${chartHtml}
+    <div class="panel"><h3>Sedute recenti</h3>${recent || '<div class="empty">Nessuna seduta registrata ancora.</div>'}</div>`;
+}
+function renderPiano(plan, curWeek, totalWeeks) {
+  return `${ui.showForm ? renderRunForm() : ""}
+    <div class="hint" style="margin-bottom:12px">Il livello di ogni seduta si adatta a come vanno le precedenti: punteggio alto = un passo avanti, punteggio basso o seduta saltata = un passo indietro. La freccia ▲/▼ mostra la differenza rispetto al programma base.</div>
+    ${plan.weeks.map((w) => weekCardHtml(w, plan, curWeek, totalWeeks)).join("")}
+    <div class="foot-note">Questo piano è indicativo. Se durante la corsa hai dolore al petto, giramenti, fischi nel respiro o un fiato mancante fuori dal normale, fermati e parlane con il tuo medico prima di continuare.</div>`;
+}
+function renderImpostazioni() {
+  const d = ui.settingsDraft;
+  return `<div class="panel">
+    <h3>Obiettivo e profilo</h3>
+    <div class="grid2">
+      <label class="field"><span>Data della gara</span><input class="inp" type="date" data-field="sd.raceDate" value="${esc(d.raceDate)}"/></label>
+      <label class="field"><span>Distanza (km)</span><input class="inp" type="number" step="0.1" data-field="sd.raceKm" value="${esc(d.raceKm)}"/></label>
+      <label class="field"><span>Ritmo obiettivo (min:sec per km)</span><input class="inp" type="text" data-field="sd.goalClock" value="${esc(d.goalClock)}"/></label>
+      <label class="field"><span>Ritmo attuale in corsa (min:sec per km)</span><input class="inp" type="text" data-field="sd.currentClock" value="${esc(d.currentClock)}"/></label>
+      <label class="field"><span>Data di inizio piano</span><input class="inp" type="date" data-field="sd.startDate" value="${esc(d.startDate)}"/></label>
+      <label class="field"><span>Sedute a settimana (2-4)</span><input class="inp" type="number" data-field="sd.sessionsPerWeek" value="${esc(d.sessionsPerWeek)}"/></label>
+      <label class="field"><span>Età</span><input class="inp" type="number" data-field="sd.age" value="${esc(d.age)}"/></label>
+      <label class="field"><span>Altezza (cm)</span><input class="inp" type="number" data-field="sd.heightCm" value="${esc(d.heightCm)}"/></label>
+      <label class="field"><span>Peso (kg)</span><input class="inp" type="number" step="0.1" data-field="sd.weightKg" value="${esc(d.weightKg)}"/></label>
+      <label class="field"><span>FC massima (stima: ${tanaka(num(d.age, 33))})</span><input class="inp" type="number" data-field="sd.maxHR" value="${esc(d.maxHR)}"/></label>
+    </div>
+    <div class="hint">Se cambi obiettivo, data o ritmi, il piano viene ricalcolato da capo e ti verrà chiesto se cancellare le sedute già registrate.</div>
+    <div class="form-actions">
+      <button type="button" class="btn-ghost" data-action="reset-runs">Azzera tutte le sedute</button>
+      <button type="button" class="btn-primary" data-action="save-settings">Salva e genera piano</button>
+    </div>
+  </div>`;
+}
+
+/* ============================== RENDER: PRINCIPALE ============================== */
+function render() {
+  const s = state.settings;
+  const plan = getPlan();
+  const today = todayISO();
+  const daysLeft = Math.max(0, dayDiff(utcDate(today), utcDate(s.raceDate)));
+  const totalWeeks = weekIndexForDate(s.startDate, s.raceDate);
+  const curWeek = clamp(weekIndexForDate(s.startDate, today), 1, totalWeeks);
+
+  let content;
+  if (ui.tab === "oggi") content = renderOggi(plan);
+  else if (ui.tab === "piano") content = renderPiano(plan, curWeek, totalWeeks);
+  else content = renderImpostazioni();
+
+  document.getElementById("app").innerHTML = `
+    <div class="header">
+      <h1>${s.raceKm} km a ${paceToStr(s.goalPaceSec)}/km</h1>
+      <div class="sub">${fmtDate(s.raceDate)} · mancano ${daysLeft} giorni · settimana ${curWeek}/${totalWeeks}</div>
+    </div>
+    <div class="tabs">
+      <button type="button" class="tab-btn ${ui.tab === "oggi" ? "active" : ""}" data-action="set-tab" data-value="oggi">Oggi</button>
+      <button type="button" class="tab-btn ${ui.tab === "piano" ? "active" : ""}" data-action="set-tab" data-value="piano">Piano</button>
+      <button type="button" class="tab-btn ${ui.tab === "impostazioni" ? "active" : ""}" data-action="set-tab" data-value="impostazioni">Impostazioni</button>
+    </div>
+    ${content}`;
+}
+
+/* ============================== AZIONI ============================== */
+function setFormField(path, value) {
+  if (path.startsWith("row.")) {
+    const [, id, field] = path.split(".");
+    const row = ui.form.rows.find((r) => r.id === id);
+    if (row) row[field] = value;
+  } else {
+    ui.form[path] = value;
+  }
+}
+function buildRunFromForm() {
+  const f = ui.form;
+  const plan = getPlan();
+  const sess = f.linked ? plan.sessions.find((x) => x.key === f.linked) : null;
+  const base = { id: uid(), date: f.date, linkedKey: f.linked || null, rpe: num(f.rpe) || null, notes: f.notes };
+  if (sess && sess.kind === "race") {
+    return { ...base, kind: "race", distanceKm: num(f.distanceKm), durationSec: parseClock(f.timeClock), avgHR: num(f.avgHR) || null, maxHR: num(f.maxHR) || null };
+  }
+  return {
+    ...base, kind: sess ? "train" : "free",
+    rows: f.rows.map((r) => ({ minutes: num(r.minutes), paceSec: parseClock(r.paceClock), avgHR: num(r.avgHR) || null, maxHR: num(r.maxHR) || null })),
+    warmup: { min: num(f.warmupMin), hr: num(f.warmupHR) || null },
+    cooldown: { min: num(f.cooldownMin), hr: num(f.cooldownHR) || null },
+    distanceKm: num(f.distanceKm) || null,
+  };
+}
+function handleClick(e) {
+  const el = e.target.closest("[data-action]");
+  if (!el) return;
+  const action = el.dataset.action;
+  if (action === "set-tab") { ui.tab = el.dataset.value; render(); }
+  else if (action === "toggle-week") {
+    const wn = parseInt(el.dataset.week, 10);
+    const plan = getPlan();
+    const curWeek = clamp(weekIndexForDate(state.settings.startDate, todayISO()), 1, weekIndexForDate(state.settings.startDate, state.settings.raceDate));
+    const cur = ui.weekOpen[wn];
+    const currentlyOpen = cur === undefined ? (wn === curWeek) : cur;
+    ui.weekOpen[wn] = !currentlyOpen;
+    render();
+  }
+  else if (action === "open-form-session") {
+    ui.form = newFormFor(el.dataset.key, getPlan());
+    ui.showForm = true;
+    if (ui.tab === "impostazioni") ui.tab = "oggi";
+    render();
+    window.scrollTo(0, 0);
+  }
+  else if (action === "close-form") { ui.showForm = false; ui.form = null; render(); }
+  else if (action === "add-row") { ui.form.rows.push({ id: uid(), minutes: "", paceClock: "", avgHR: "", maxHR: "" }); render(); }
+  else if (action === "remove-row") { ui.form.rows = ui.form.rows.filter((r) => r.id !== el.dataset.rowid); render(); }
+  else if (action === "save-run") {
+    state.runs.push(buildRunFromForm());
+    saveRuns();
+    ui.showForm = false; ui.form = null;
+    render();
+  }
+  else if (action === "reset-runs") {
+    if (confirm("Cancellare tutte le " + state.runs.length + " sedute registrate? Non si può annullare.")) {
+      state.runs = []; saveRuns(); render();
+    }
+  }
+  else if (action === "save-settings") {
+    const d = ui.settingsDraft, old = state.settings;
+    const next = {
+      raceDate: d.raceDate || old.raceDate,
+      raceKm: clamp(num(d.raceKm, 10), 1, 42.2),
+      goalPaceSec: clamp(parseClock(d.goalClock) || old.goalPaceSec, 180, 900),
+      currentPaceSec: clamp(parseClock(d.currentClock) || old.currentPaceSec, 180, 900),
+      startDate: d.startDate || old.startDate,
+      sessionsPerWeek: clamp(Math.round(num(d.sessionsPerWeek, 3)), 2, 4),
+      age: clamp(num(d.age, 33), 10, 90),
+      heightCm: num(d.heightCm, 162),
+      weightKg: num(d.weightKg, 53),
+      maxHR: num(d.maxHR) || tanaka(num(d.age, 33)),
+    };
+    const planChanged = ["raceDate", "raceKm", "goalPaceSec", "currentPaceSec", "startDate", "sessionsPerWeek"].some((k) => next[k] !== old[k]);
+    if (planChanged && state.runs.length > 0) {
+      const reset = confirm("Stai creando un nuovo piano. Vuoi cancellare le " + state.runs.length + " sedute registrate e ripartire da zero?\n\nOK = azzera tutto\nAnnulla = tieni le vecchie sedute");
+      if (reset) { state.runs = []; saveRuns(); }
+    }
+    state.settings = next;
+    ui.settingsDraft = settingsToDraft(next);
+    saveSettings();
+    ui.tab = "oggi";
+    render();
+  }
+}
+function handleInput(e) {
+  const el = e.target;
+  if (!el.dataset.field) return;
+  const path = el.dataset.field;
+  if (path.startsWith("sd.")) ui.settingsDraft[path.slice(3)] = el.value;
+  else if (path !== "linked") setFormField(path, el.value);
+}
+function handleChange(e) {
+  const el = e.target;
+  if (el.dataset.field === "linked" && ui.form) {
+    ui.form.linked = el.value;
+    applyLinkToForm(ui.form, getPlan());
+    render();
+  }
+}
+
+/* ============================== AVVIO ============================== */
+function init() {
+  loadAll();
+  ui.settingsDraft = settingsToDraft(state.settings);
+  if (!state.hasSaved) saveSettings(); // fissa la data di inizio alla prima apertura
+  const app = document.getElementById("app");
+  app.addEventListener("click", handleClick);
+  app.addEventListener("input", handleInput);
+  app.addEventListener("change", handleChange);
+  render();
+}
+init();
+</script>
+</body>
+</html>
